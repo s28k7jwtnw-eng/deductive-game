@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تحدّي التبرير الاستنتاجي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f2f5f9;color:#203044;display:grid;place-items:center;min-height:100vh;padding:18px}
+main{width:min(100%,620px);background:white;border-radius:22px;box-shadow:0 10px 35px #173d6518;overflow:hidden}
+header{background:#173d65;color:white;padding:24px}h1{font-size:25px;margin:8px 0}header p{color:#dceafa;margin:8px 0 18px}.meta{display:flex;justify-content:space-between;font-size:13px}.bar{display:flex;gap:5px;margin-top:12px}.bar span{height:6px;border-radius:9px;background:#66809b;flex:1}.bar span.done{background:#f5c95d}
+section{padding:24px}.muted{color:#6b7785;font-size:13px}.option{display:flex;align-items:center;gap:12px;width:100%;text-align:right;background:#fff;border:1px solid #cbd3dc;border-radius:13px;padding:14px;margin:10px 0;font-size:15px;cursor:pointer;color:#203044}.option .letter{background:#e8edf3;border-radius:50%;width:29px;height:29px;display:grid;place-items:center;font-weight:bold;flex:none}.option:disabled{cursor:default}.option.correct{border:2px solid #239b68;background:#e1f5e9}.option.wrong{border:2px solid #d65a5a;background:#fce8e8}.feedback{padding:14px;border-radius:12px;margin:14px 0;font-size:14px;line-height:1.8}.good{background:#e5f5eb}.bad{background:#fff0e8}button.next{width:100%;border:0;border-radius:12px;background:#173d65;color:white;padding:14px;font-size:16px;cursor:pointer;margin-top:8px}.result{text-align:center;padding:30px 10px}.score{font-size:46px;color:#173d65;font-weight:bold}.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="meta"><span>🎓 لعبة تعليمية</span><span>الدرس 1-4</span></div>
+<h1>تحدّي التبرير الاستنتاجي 🧠</h1>
+<p>اختبري معلوماتك واجمعي النقاط!</p>
+<div class="meta"><span id="progress">السؤال 1 من 5</span><span id="points">⭐ 0 / 5</span></div>
+<div class="bar" id="bar"></div>
+</header>
+<section id="quiz">
+<h2 id="qtitle">السؤال 1</h2><p id="question"></p><p class="muted">اختاري إجابة واحدة صحيحة:</p>
+<div id="options"></div><div id="feedback" class="feedback hidden"></div>
+<button id="next" class="next hidden">السؤال التالي ←</button>
+</section>
+<section id="result" class="result hidden">
+<h2>🏆 انتهى التحدي!</h2><div class="score" id="finalscore">0 / 5</div><h3 id="message"></h3><p id="detail"></p>
+<button class="next" onclick="restart()">إعادة اللعبة ↻</button>
+</section>
+</main>
+<script>
+const qs=[
+{q:"ما المقصود بالتبرير الاستنتاجي؟",o:["استعمال الأنماط لتكوين تخمينات","استعمال حقائق وقواعد للوصول إلى نتائج منطقية","الاعتماد على التجارب فقط","جمع أمثلة دون الوصول إلى نتيجة"],a:1,w:"التبرير الاستنتاجي يستعمل الحقائق والقواعد والتعريفات والخصائص للوصول إلى نتائج منطقية."},
+{q:"ما الفرق الأساسي بين التبرير الاستنتاجي والاستقرائي؟",o:["لا يوجد فرق بينهما","الاستنتاجي يعتمد على التخمين فقط","الاستقرائي يعتمد على الأنماط والملاحظات، والاستنتاجي على الحقائق والقواعد","كلاهما يعتمد على التجارب فقط"],a:2,w:"الاستقرائي يستخدم الأنماط والأمثلة والمشاهدات لعمل تخمين، أما الاستنتاجي فيستخدم حقائق وقواعد معطاة."},
+{q:"لاحظت هند أن زيادة كمية اللون الأسود تجعل اللون الرمادي أغمق، بعد عدة محاولات. ما نوع التبرير؟",o:["التبرير الاستنتاجي","التبرير الاستقرائي","قانون الفصل المنطقي","قانون القياس المنطقي"],a:1,w:"اعتمدت هند على الملاحظات والتجارب للوصول إلى تخمين، وهذا تبرير استقرائي."},
+{q:"تأخر مشاري مرتين عن العمل، وينص عقده على خصم 5٪ عند التأخر مرتين. استنتج أن عليه خصمًا. ما نوع التبرير؟",o:["التبرير الاستقرائي","التخمين","التبرير الاستنتاجي","الملاحظة"],a:2,w:"استخدم مشاري حقيقة موجودة في عقد العمل للوصول إلى نتيجة، وهذا تبرير استنتاجي."},
+{q:"جميع المدعوين إلى الحفل حضروا، وخالد من المدعوين. إذن خالد حضر الحفل. ما نوع التبرير؟",o:["التبرير الاستقرائي","التبرير الاستنتاجي","التخمين","الاستقراء بالتجربة"],a:1,w:"استخدمنا حقيقتين للوصول إلى نتيجة منطقية، لذلك هذا تبرير استنتاجي."}
+];
+let i=0,score=0,chosen=false;
+const $=id=>document.getElementById(id);
+function render(){
+ chosen=false;$("progress").textContent=`السؤال ${i+1} من 5`;$("points").textContent=`⭐ ${score} / 5`;$("qtitle").textContent=`السؤال ${i+1}`;$("question").textContent=qs[i].q;
+ $("bar").innerHTML=qs.map((_,n)=>`<span class="${n<=i?'done':''}"></span>`).join("");
+ $("feedback").className="feedback hidden";$("next").classList.add("hidden");$("options").innerHTML="";
+ qs[i].o.forEach((v,n)=>{let b=document.createElement("button");b.className="option";b.innerHTML=`<span class="letter">${["أ","ب","ج","د"][n]}</span><span>${v}</span>`;b.onclick=()=>answer(n);$("options").appendChild(b)});
+}
+function answer(n){
+ if(chosen)return;chosen=true;let right=n===qs[i].a;if(right)score++;
+ [...$("options").children].forEach((b,k)=>{b.disabled=true;if(k===qs[i].a)b.classList.add("correct");if(k===n&&!right)b.classList.add("wrong")});
+ $("points").textContent=`⭐ ${score} / 5`;$("feedback").textContent=(right?"إجابة صحيحة! ممتازة 🎉 ":"مو صحيحة، راجعي القاعدة! ")+qs[i].w;$("feedback").className="feedback "+(right?"good":"bad");
+ $("next").textContent=i===4?"عرض نتيجتي 🏆":"السؤال التالي ←";$("next").classList.remove("hidden");
+}
+$("next").onclick=()=>{if(i<4){i++;render()}else{ $("quiz").classList.add("hidden");$("result").classList.remove("hidden");$("finalscore").textContent=`${score} / 5`;$("message").textContent=score===5?"ممتازة! الدرجة الكاملة 🌟":score>=3?"أحسنتِ! أداء جميل 👏":"حلو! راجعي الإجابات وجربي مرة ثانية 💪";$("detail").textContent=`عدد الإجابات الصحيحة: ${score} من 5`} };
+function restart(){i=0;score=0;$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render()}
+render();
+</script>
+</body></html>
